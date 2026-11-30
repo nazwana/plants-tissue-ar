@@ -1,10 +1,4 @@
-Plants Tissue Mission V5
-Kamera: mekanisme dan CSS dari paket dua batang yang sebelumnya berhasil.
-Label interaktif dan penampang dua sisi dari V4 tetap dipertahankan.
-Tutup tab AR sebelumnya sebelum membuka halaman lain.
-Dikotil: dikotil.html?v=5
-Monokotil: monokotil.html?v=5
-Marker: marker.html
-Preview tanpa kamera: dikotil.html?preview=1 atau monokotil.html?preview=1
-Pengujian kamera HP dan validasi anatomi tetap diperlukan.
-Setelah scan, objek dipertahankan pada layar kamera, bukan dikunci pada posisi nyata.
+Plants Tissue Mission V7 — Model GLB asli V5.
+Pindai Hiro. Ketuk nama jaringan untuk penjelasan. Geser satu jari untuk memutar, cubit dua jari atau gunakan + / − untuk zoom, tekan ↺ untuk reset. Ikon label menyembunyikan/menampilkan nama jaringan.
+Preview tanpa kamera: dikotil.html?preview=1 atau monokotil.html?preview=1.
+Setelah marker terdeteksi, model berada relatif terhadap layar kamera, bukan terikat posisi dunia nyata.
