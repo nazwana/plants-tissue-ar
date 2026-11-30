@@ -1,3 +1,0 @@
-PLANTS TISSUE MISSION — Revisi 4
-Halaman dikotil.html dan monokotil.html memakai AR.js untuk mendeteksi marker Hiro sekali. Kamera ditampilkan melalui canvas terpisah agar posisi video AR.js tidak menggeser tampilan HP. Setelah marker ditemukan, objek tetap di layar kamera; tidak terkunci pada posisi fisik. Geser untuk memutar, cubit untuk zoom. Ketuk label untuk keterangan; tombol kecil untuk sembunyikan label. Kedua permukaan potongan memiliki detail skematis. Mode preview: dikotil.html?preview=1 dan monokotil.html?preview=1. Kamera membutuhkan HTTPS dan izin kamera. Tidak perlu aplikasi tambahan; internet diperlukan untuk memuat library.
-Model skematis perlu validasi ahli. Kamera dan deteksi marker perangkat fisik belum diuji dalam lingkungan ini.
