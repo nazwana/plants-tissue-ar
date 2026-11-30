@@ -1,0 +1,114 @@
+{
+  "dikotil": [
+    [
+      "Jaringan Epidermis",
+      [
+        -0.088,
+        0.08,
+        -0.042
+      ],
+      "left"
+    ],
+    [
+      "Jaringan Parenkim Korteks",
+      [
+        -0.086,
+        0.08,
+        -0.01
+      ],
+      "left"
+    ],
+    [
+      "Jaringan Parenkim Empulur",
+      [
+        -0.028,
+        0.08,
+        0.01
+      ],
+      "left"
+    ],
+    [
+      "Berkas Pengangkut",
+      [
+        -0.054,
+        0.08,
+        0.034
+      ],
+      "left"
+    ],
+    [
+      "Jaringan Floem",
+      [
+        0.067,
+        0.08,
+        -0.018
+      ],
+      "right"
+    ],
+    [
+      "Jaringan Kambium",
+      [
+        0.063,
+        0.08,
+        0.0
+      ],
+      "right"
+    ],
+    [
+      "Jaringan Xilem",
+      [
+        0.055,
+        0.08,
+        0.023
+      ],
+      "right"
+    ]
+  ],
+  "monokotil": [
+    [
+      "Jaringan Epidermis",
+      [
+        -0.09,
+        0.08,
+        -0.042
+      ],
+      "left"
+    ],
+    [
+      "Jaringan Parenkim",
+      [
+        -0.018,
+        0.08,
+        0.03
+      ],
+      "left"
+    ],
+    [
+      "Berkas Pengangkut",
+      [
+        0.057,
+        0.08,
+        -0.025
+      ],
+      "right"
+    ],
+    [
+      "Jaringan Floem",
+      [
+        0.045,
+        0.08,
+        0.042
+      ],
+      "right"
+    ],
+    [
+      "Jaringan Xilem",
+      [
+        0.032,
+        0.08,
+        0.048
+      ],
+      "right"
+    ]
+  ]
+}

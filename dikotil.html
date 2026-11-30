@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AR Batang Dikotil</title>
+<style>
+:root{--safe-bottom: env(safe-area-inset-bottom,0px);--panel:#ffffffee;--ink:#153127;--muted:#537064;--line:#193c31;--accent:#1f7a68}
+*{box-sizing:border-box}
+html,body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;margin:0;padding:0;overflow:hidden;background:#101313;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;overscroll-behavior:none;color:var(--ink)}
+body.preview{background:#edf2ef}
+#arjs-video{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:0!important;pointer-events:none!important}
+#tracker{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;pointer-events:none!important;z-index:1!important;overflow:hidden!important}
+#tracker canvas{opacity:0!important}
+.a-enter-vr,.a-enter-ar,.a-loader-title,.a-modal,#arjsDebugUIContainer{display:none!important}
+#stage{position:fixed;inset:0;z-index:3;touch-action:none;overflow:hidden;user-select:none}
+#stage canvas,#arrows,#labels{position:absolute;inset:0;width:100%;height:100%}
+#arrows{pointer-events:none}
+#labels{pointer-events:none}
+.label-card{position:absolute;min-width:126px;max-width:min(36vw,214px);padding:8px 10px;border-radius:16px;background:var(--panel);border:1px solid #c7d5cf;box-shadow:0 8px 24px rgba(0,0,0,.14);pointer-events:auto;cursor:pointer;display:flex;gap:8px;align-items:flex-start;backdrop-filter:blur(8px)}
+.label-card:active{transform:scale(.985)}
+.dot{flex:0 0 13px;width:13px;height:13px;border-radius:50%;margin-top:3px;box-shadow:0 0 0 3px #fff inset,0 0 0 1px rgba(0,0,0,.08)}
+.label-body{min-width:0}
+.label-title{display:block;font-size:12.8px;line-height:1.12;font-weight:800;color:#10251d}
+.label-sub{display:block;margin-top:3px;font-size:10.5px;line-height:1.18;color:var(--muted)}
+#hud{position:fixed;inset:0;z-index:8;pointer-events:none}
+.chip{position:absolute;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:18px;background:var(--panel);border:1px solid #d5e0db;box-shadow:0 6px 20px rgba(0,0,0,.12);max-width:min(92vw,420px);pointer-events:auto}
+#titleChip{top:12px;text-align:center}
+#titleChip strong{display:block;font-size:15px}
+#titleChip span{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+#stepChip{top:74px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:11.5px;color:#27473c;padding:8px 12px}
+.step{display:flex;align-items:center;gap:6px}
+.n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#1c7a68;color:#fff;font-weight:800;font-size:11px}
+#toast{position:absolute;left:50%;bottom:calc(88px + var(--safe-bottom));transform:translateX(-50%);padding:11px 16px;border-radius:16px;background:#12251fcc;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;text-align:center;max-width:min(88vw,360px)}
+#statusBox{position:absolute;left:50%;bottom:calc(14px + var(--safe-bottom));transform:translateX(-50%);width:min(90vw,380px);padding:11px 14px;border-radius:18px;background:#10241dcc;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.20);text-align:center;font-size:13px}
+#retry{margin-top:8px;border:0;border-radius:12px;background:#fff;color:#16362d;padding:9px 14px;font-weight:700}
+#controls{position:absolute;right:12px;bottom:calc(14px + var(--safe-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.ctrl{width:46px;height:46px;border:none;border-radius:50%;background:var(--panel);border:1px solid #ced8d3;box-shadow:0 6px 18px rgba(0,0,0,.14);display:grid;place-items:center;color:#153127;font-size:24px;font-weight:500;line-height:1}
+.ctrl.smalltxt{font-size:18px;font-weight:800}
+.ctrl:active{transform:scale(.97)}
+.ctrl svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#legend{position:absolute;left:12px;bottom:calc(14px + var(--safe-bottom));padding:10px 12px;border-radius:16px;background:var(--panel);border:1px solid #d5dfd9;box-shadow:0 6px 18px rgba(0,0,0,.12);pointer-events:none;font-size:11px;line-height:1.25;color:#355347;max-width:min(50vw,210px)}
+#legend b{display:block;color:#17342a;font-size:12px;margin-bottom:2px}
+#popup{position:fixed;left:50%;bottom:calc(16px + var(--safe-bottom));transform:translateX(-50%);z-index:11;width:min(92vw,390px);background:#ffffffef;color:#10251d;border:1px solid #bfd1c8;border-radius:22px;box-shadow:0 16px 44px rgba(0,0,0,.22);padding:16px 16px 15px;backdrop-filter:blur(10px)}
+#popup[hidden],#statusBox[hidden],#stepChip[hidden],#toast[hidden],#legend[hidden],#controls[hidden]{display:none!important}
+#popup h3{margin:0 34px 8px 0;font-size:19px;line-height:1.15}
+#popup p{margin:0;font-size:14px;line-height:1.5;color:#233a31}
+#popup .tag{display:inline-block;margin-bottom:8px;padding:4px 9px;border-radius:999px;background:#edf5f1;color:#265345;font-size:11px;font-weight:700}
+#closePopup{position:absolute;right:10px;top:10px;width:30px;height:30px;border:none;border-radius:50%;background:#edf3ef;color:#183128;font-size:20px;line-height:30px;padding:0}
+@media (max-width: 420px){.label-card{max-width:min(40vw,170px);padding:7px 9px}.label-title{font-size:11.8px}.label-sub{font-size:10px}#stepChip{top:68px}#legend{max-width:47vw}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Geser satu jari untuk memutar model, cubit dua jari untuk zoom">
+  <svg id="arrows" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1a4236"/></marker></defs>
+  </svg>
+  <div id="labels"></div>
+</div>
+<div id="hud">
+  <div id="titleChip" class="chip"><strong>AR Batang Dikotil</strong><span>Pindai marker Hiro, lalu sentuh label atau putar model 3D.</span></div>
+  <div id="stepChip" class="chip"><div class="step"><span class="n">1</span><span>Arahkan kamera ke marker Hiro</span></div><div class="step"><span class="n">2</span><span>Tunggu model muncul</span></div><div class="step"><span class="n">3</span><span>Geser untuk putar, cubit untuk zoom</span></div></div>
+  <div id="toast" hidden>Model sudah muncul. Marker boleh dijauhkan.</div>
+  <div id="legend"><b>Petunjuk cepat</b>Label = nama jaringan<br>Ketuk label = penjelasan singkat</div>
+  <div id="statusBox"><div id="message">Membuka kamera…</div><button id="retry" hidden>Muat ulang</button></div>
+  <div id="controls" hidden>
+    <button class="ctrl" id="zoomIn" aria-label="Perbesar">+</button>
+    <button class="ctrl" id="zoomOut" aria-label="Perkecil">−</button>
+    <button class="ctrl smalltxt" id="resetView" aria-label="Atur ulang">↺</button>
+    <button class="ctrl" id="toggleLabels" aria-label="Sembunyikan label" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H10l-5 4v-4H3zM7 9h10m-10 4h7"/></svg></button>
+  </div>
+</div>
+<div id="popup" hidden><button id="closePopup" aria-label="Tutup">×</button><span class="tag">Penjelasan Singkat</span><h3 id="popupTitle"></h3><p id="popupText"></p></div>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+<script>
+'use strict';
+const CONFIG={title: "AR Batang Dikotil", model: "batang-dikotil.glb", info: [{"name": "Jaringan Epidermis", "short": "Pelindung luar batang", "anchor": [-0.088, 0.08, -0.042], "side": "left", "color": "#2f8c7d", "desc": "Jaringan Epidermis adalah lapisan terluar batang. Fungsinya melindungi jaringan di bawahnya, mengurangi kehilangan air, dan menjadi batas antara batang dengan lingkungan luar."}, {"name": "Jaringan Parenkim Korteks", "short": "Penyimpan & pengisi", "anchor": [-0.086, 0.08, -0.01], "side": "left", "color": "#7eb482", "desc": "Jaringan Parenkim Korteks terletak di bagian korteks. Fungsinya sebagai jaringan pengisi, tempat penyimpanan cadangan makanan, dan membantu pertukaran zat."}, {"name": "Jaringan Parenkim Empulur", "short": "Empulur di bagian tengah", "anchor": [-0.028, 0.08, 0.01], "side": "left", "color": "#b6d7bd", "desc": "Jaringan Parenkim Empulur berada di bagian tengah batang. Fungsinya mengisi ruang batang dan menyimpan cadangan makanan."}, {"name": "Berkas Pengangkut", "short": "Xilem + kambium + floem", "anchor": [-0.054, 0.08, 0.034], "side": "left", "color": "#7b8e66", "desc": "Berkas Pengangkut adalah satu kesatuan jaringan pengangkut pada batang dikotil. Di dalamnya terdapat xilem, kambium, dan floem yang tersusun melingkar."}, {"name": "Jaringan Floem", "short": "Mengangkut hasil fotosintesis", "anchor": [0.067, 0.08, -0.018], "side": "right", "color": "#d06d92", "desc": "Jaringan Floem berfungsi mengangkut hasil fotosintesis dari daun ke seluruh bagian tumbuhan yang membutuhkan atau menyimpannya."}, {"name": "Jaringan Kambium", "short": "Pembentuk xilem & floem sekunder", "anchor": [0.063, 0.08, 0.0], "side": "right", "color": "#e0b14f", "desc": "Jaringan Kambium adalah jaringan meristem lateral. Fungsinya membentuk xilem sekunder ke arah dalam dan floem sekunder ke arah luar, sehingga batang dapat bertambah besar."}, {"name": "Jaringan Xilem", "short": "Mengangkut air & mineral", "anchor": [0.055, 0.08, 0.023], "side": "right", "color": "#4899c1", "desc": "Jaringan Xilem berfungsi mengangkut air dan mineral dari akar ke daun. Pada penampang dikotil, xilem berada di bagian dalam berkas pengangkut."}]};
+const $=id=>document.getElementById(id);
+const stage=$('stage'),labels=$('labels'),arrows=$('arrows'),popup=$('popup'),retry=$('retry'),controls=$('controls'),toast=$('toast'),statusBox=$('statusBox'),stepChip=$('stepChip');
+const preview=new URLSearchParams(location.search).has('preview');
+let scene,marker,sourceModel,video,T,renderer,world,camera,pivot,model,ready=false,seen=false,active=false,showLabels=true,playing=false,problem=false,toastShown=false;
+let width=1,height=1,baseDistance=1,zoom=1,targetZoom=1,yaw=0,pitch=.52,prev=null,patch=null,loadTimer,camTimer;
+const fingers=new Map(); let gestureMode=null,pinchStart=0,startZoom=1;
+function setStatus(text,action=false){$('message').textContent=text;statusBox.hidden=!text;retry.hidden=!action;}
+function fail(text){problem=true;clearTimeout(loadTimer);clearTimeout(camTimer);setStatus(text,true);}
+function openPopup(item){$('popupTitle').textContent=item.name;$('popupText').textContent=item.desc;popup.hidden=false;statusBox.hidden=true;}
+function closePopup(){popup.hidden=true;updateState();}
+$('closePopup').onclick=closePopup;popup.addEventListener('click',e=>{if(e.target===popup)closePopup();});
+function updateState(){if(problem||active&&popup.hidden===false)return;if(!preview&&!playing){setStatus('Membuka kamera…');return;}if(!ready){setStatus('Memuat model 3D…');return;}if(!seen){setStatus('Arahkan kamera ke marker Hiro.');return;}start();}
+function attachVideo(){const v=$('arjs-video');if(!v||v===video)return;video=v;v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');const readyPlay=()=>{if(v.readyState>=2&&!v.paused){playing=true;clearTimeout(camTimer);updateState();}};v.addEventListener('playing',readyPlay);v.addEventListener('loadeddata',readyPlay);v.play()?.catch(()=>{});readyPlay();}
+function createOverlay(){T=AFRAME.THREE;world=new T.Scene();camera=new T.PerspectiveCamera(38,1,.001,100);camera.position.set(0,0,1);camera.lookAt(0,0,0);renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);if(T.SRGBColorSpace)renderer.outputColorSpace=T.SRGBColorSpace;stage.insertBefore(renderer.domElement,arrows);pivot=new T.Group();world.add(pivot);world.add(new T.HemisphereLight(0xffffff,0x6b7a73,1.9));const sun=new T.DirectionalLight(0xffffff,2.0);sun.position.set(-2.2,4.5,5.4);world.add(sun);for(const item of CONFIG.info){const card=document.createElement('button');card.type='button';card.className='label-card';card.innerHTML=`<span class="dot" style="background:${item.color}"></span><span class="label-body"><span class="label-title">${item.name}</span><span class="label-sub">${item.short}</span></span>`;card.onclick=ev=>{ev.stopPropagation();openPopup(item);};labels.append(card);const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('stroke','#1a4236');line.setAttribute('stroke-width','2.2');line.setAttribute('marker-end','url(#tip)');const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');circle.setAttribute('r','4.4');circle.setAttribute('fill',item.color);circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','1.5');arrows.append(line,circle);item.el=card;item.line=line;item.dot=circle;}resize();}
+function resize(){width=stage.clientWidth||innerWidth;height=stage.clientHeight||innerHeight;if(!renderer)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();arrows.setAttribute('viewBox',`0 0 ${width} ${height}`);if(model)fitModel();}
+function fitModel(){const b=new T.Box3().setFromObject(model);const s=b.getSize(new T.Vector3());const radius=Math.hypot(s.x,s.y,s.z)/2;const half=Math.tan(T.MathUtils.degToRad(camera.fov/2));const usableW=width<600?.50:.60;const usableH=.56;baseDistance=radius/Math.min(half*usableH,half*camera.aspect*usableW);}
+function start(){if(active||!ready||!seen||(!preview&&!playing))return;try{createOverlay();model=sourceModel.getObject3D('mesh').clone(true);const box=new T.Box3().setFromObject(model);const center=box.getCenter(new T.Vector3());model.position.sub(center);pivot.add(model);fitModel();active=true;controls.hidden=false;setStatus('');if(!toastShown){toast.hidden=false;toastShown=true;setTimeout(()=>toast.hidden=true,2600);}clearTimeout(loadTimer);requestAnimationFrame(loop);}catch(err){console.error(err);fail('Tampilan 3D gagal dibuat. Muat ulang halaman.');}}
+function loop(){if(!active)return;zoom+=(targetZoom-zoom)*0.20;camera.position.z=baseDistance/zoom;pivot.rotation.set(pitch,yaw,0,'YXZ');pivot.updateMatrixWorld(true);camera.updateMatrixWorld(true);renderer.render(world,camera);if(showLabels)layoutLabels();requestAnimationFrame(loop);} 
+function projectAnchor(item){const v=new T.Vector3(...item.anchor);const topNormal=new T.Vector3(0,1,0).transformDirection(pivot.matrixWorld);if(topNormal.z<0)v.y=.075-v.y;model.localToWorld(v);v.project(camera);return{x:(v.x+1)*width/2,y:(1-v.y)*height/2,visible:(v.z>=-1&&v.z<=1)};}
+function layoutLabels(){labels.style.display='';arrows.style.display='';const sideMap={left:CONFIG.info.filter(x=>x.side==='left'),right:CONFIG.info.filter(x=>x.side==='right')};const cardW=Math.min(214,Math.max(126,width*.34));for(const side of ['left','right']){const entries=sideMap[side].map(item=>({item,...projectAnchor(item)})).sort((a,b)=>a.y-b.y);const topPad=110,bottomPad=116,gap=Math.min(16,height*.018),cardH=58;let y=topPad;entries.forEach((e,idx)=>{const remain=entries.length-idx-1;const maxY=height-bottomPad-remain*(cardH+gap)-cardH/2;y=Math.max(y,e.y);y=Math.min(y,maxY);const x=side==='left'?8:width-cardW-8;const centerY=y+cardH/2;const el=e.item.el;el.style.width=cardW+'px';el.style.left=x+'px';el.style.top=y+'px';const p1x=side==='left'?x+cardW:x;const p1y=centerY;const p2x=Math.max(12,Math.min(width-12,e.x));const p2y=Math.max(12,Math.min(height-12,e.y));const ok=e.visible&&e.x>0&&e.x<width&&e.y>0&&e.y<height;e.item.line.style.visibility=ok?'visible':'hidden';e.item.dot.style.visibility=ok?'visible':'hidden';e.item.line.setAttribute('x1',p1x);e.item.line.setAttribute('y1',p1y);e.item.line.setAttribute('x2',p2x);e.item.line.setAttribute('y2',p2y);e.item.dot.setAttribute('cx',p2x);e.item.dot.setAttribute('cy',p2y);y+=cardH+gap;});}}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function refreshGesture(){const pts=[...fingers.values()];if(pts.length===1){gestureMode='rotate';prev={x:pts[0].x,y:pts[0].y};}else if(pts.length>=2){gestureMode='pinch';pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);startZoom=targetZoom;}else gestureMode=null;}
+stage.addEventListener('pointerdown',e=>{if(!active||e.target.closest('button'))return;e.preventDefault();stage.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});refreshGesture();});
+stage.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;e.preventDefault();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...fingers.values()];if(gestureMode==='rotate'&&pts.length===1&&prev){yaw+=(pts[0].x-prev.x)*.0105;pitch+=(pts[0].y-prev.y)*.0105;pitch=clamp(pitch,-1.45,1.45);prev={x:pts[0].x,y:pts[0].y};}else if(pts.length>=2){if(gestureMode!=='pinch')refreshGesture();const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);const ratio=pinchStart>0?Math.pow(d/pinchStart,0.72):1;targetZoom=clamp(startZoom*ratio,0.72,2.6);}});
+function endPointer(e){fingers.delete(e.pointerId);refreshGesture();}['pointerup','pointercancel','lostpointercapture'].forEach(evt=>stage.addEventListener(evt,endPointer));
+stage.addEventListener('wheel',e=>{if(!active)return;e.preventDefault();targetZoom=clamp(targetZoom*Math.exp(-e.deltaY*.0008),0.72,2.6);},{passive:false});
+stage.addEventListener('click',e=>{if(e.target===stage||e.target===renderer?.domElement)closePopup();});
+$('zoomIn').onclick=()=>targetZoom=clamp(targetZoom*1.16,0.72,2.6);$('zoomOut').onclick=()=>targetZoom=clamp(targetZoom/1.16,0.72,2.6);$('resetView').onclick=()=>{targetZoom=1;yaw=0;pitch=.52;};$('toggleLabels').onclick=()=>{showLabels=!showLabels;labels.hidden=!showLabels;arrows.style.display=showLabels?'':'none';if(!showLabels)closePopup();$('toggleLabels').setAttribute('aria-pressed',String(showLabels));$('toggleLabels').setAttribute('aria-label',showLabels?'Sembunyikan label':'Tampilkan label');};
+window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);retry.onclick=()=>location.reload();window.addEventListener('pagehide',()=>video?.srcObject?.getTracks?.().forEach(t=>t.stop()));window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+function boot(){if(!window.AFRAME?.THREE){fail('Komponen 3D gagal dimuat. Periksa internet.');return;}if(!preview&&(!isSecureContext||!navigator.mediaDevices?.getUserMedia)){fail('Kamera memerlukan tautan HTTPS.');return;}if(!preview&&!AFRAME.systems.arjs){fail('Komponen AR gagal dimuat. Periksa internet.');return;}if(preview){document.body.classList.add('preview');seen=true;playing=true;stepChip.hidden=true;}scene=document.createElement('a-scene');scene.id='tracker';scene.setAttribute('embedded','');scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('xr-mode-ui','enabled: false');scene.setAttribute('loading-screen','enabled: false');scene.setAttribute('renderer','alpha:true; antialias:false');if(!preview){const p=innerHeight>innerWidth;const w=p?480:640,h=p?640:480;scene.setAttribute('arjs',`sourceType: webcam; debugUIEnabled: false; detectionMode: mono; sourceWidth: ${w}; sourceHeight: ${h}; displayWidth: ${w}; displayHeight: ${h};`);}scene.innerHTML=(preview?'':'<a-marker id="hiro" preset="hiro" emitevents="true"></a-marker>')+`<a-entity id="sourceModel" visible="false" gltf-model="url(./${CONFIG.model}?v=6)"></a-entity><a-entity camera></a-entity>`;sourceModel=scene.querySelector('#sourceModel');sourceModel.addEventListener('model-loaded',()=>{ready=true;clearTimeout(loadTimer);updateState();});sourceModel.addEventListener('model-error',()=>fail('Model gagal dimuat. Periksa file GLB.'));if(!preview){marker=scene.querySelector('#hiro');marker.addEventListener('markerFound',()=>{seen=true;stepChip.hidden=true;updateState();});window.addEventListener('arjs-video-loaded',attachVideo);window.addEventListener('camera-error',()=>fail('Kamera gagal dibuka. Periksa izin kamera.'));const obs=new MutationObserver(attachVideo);obs.observe(document.body,{childList:true});setInterval(()=>{attachVideo();const source=scene?.systems?.arjs?._arSession?.arSource;if(source&&source!==patch){patch=source;const original=source.copyElementSizeTo;if(typeof original==='function')source.copyElementSizeTo=function(target){if(target===document.body||target===document.documentElement)return;return original.call(this,target);};}},300);camTimer=setTimeout(()=>{if(!playing&&!problem)fail('Kamera belum aktif. Periksa izin kamera lalu muat ulang.');},25000);}document.body.append(scene);loadTimer=setTimeout(()=>{if(!ready&&!problem)fail('Model belum termuat. Periksa koneksi internet.');},35000);updateState();}
+boot();
+</script>
+</body>
+</html>
