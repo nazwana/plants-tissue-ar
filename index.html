@@ -1,84 +1,42 @@
 <!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f3">
-<title>Batang dikotil — 3D &amp; AR</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AR Batang Dikotil</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f5f5f3;font-family:system-ui,-apple-system, sans-serif}
-  main{position:relative;width:100%;height:100%;height:100dvh}
-  model-viewer{display:block;width:100%;height:100%;background:#f5f5f3;--poster-color:#f5f5f3;--progress-bar-height:3px;--progress-bar-color:#707b75}
-  button{font:600 15px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  #ar{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);border:1px solid #d4d8d4;border-radius:999px;background:#fff;color:#202521;box-shadow:0 3px 16px #0002;padding:12px 23px;display:flex;align-items:center;gap:9px;min-height:48px;white-space:nowrap}
-  #ar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  #ar:focus-visible{outline:3px solid #647e70;outline-offset:3px}
-  #notice{position:absolute;z-index:2;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);width:max-content;margin:0;padding:9px 13px;border-radius:10px;background:#fff;color:#313632;font-size:12px;line-height:1.5;text-align:center;box-shadow:0 2px 12px #0001;pointer-events:none}
-  #notice[hidden]{display:none}
-  main.ar-active #notice{display:none}
-  /* model-viewer manages AR button visibility, camera gestures and tracking. */
-</style>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-</head>
-<body>
-<main id="page">
-  <model-viewer id="model" src="batang-dikotil.glb" alt="Model tiga dimensi penampang batang dikotil dengan panah dan label jaringan bahasa Indonesia"
-    loading="eager" reveal="auto" camera-controls touch-action="none" interaction-prompt="none"
-    camera-orbit="0deg 32deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto"
-    shadow-intensity="0.45" exposure="1.1"
-    ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto">
-    <button id="ar" slot="ar-button" aria-label="Buka kamera AR">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m13-5v4a1 1 0 0 1-1 1h-4M12 7l5 3v5l-5 3-5-3v-5zM7 10l5 3 5-3m-5 3v5"/></svg>
-      AR
-    </button>
-  </model-viewer>
-  <p id="notice" role="status" aria-live="polite" hidden></p>
-</main>
-<noscript>Aktifkan JavaScript untuk melihat model 3D.</noscript>
+*{box-sizing:border-box}html,body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#111;touch-action:none;overscroll-behavior:none;font-family:system-ui,sans-serif}body.preview{background:#e9eeeb}#arjs-video{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;object-fit:cover!important;transform:none!important;z-index:0!important;pointer-events:none!important}#tracker{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;pointer-events:none!important;z-index:1!important;overflow:hidden!important}#tracker canvas{opacity:0!important}.a-enter-vr,.a-enter-ar,.a-loader-title,.a-modal,#arjsDebugUIContainer{display:none!important}#stage{position:fixed;inset:0;z-index:3;touch-action:none;overflow:hidden;user-select:none}#stage canvas,#arrows,#labels{position:absolute;inset:0;width:100%;height:100%}#arrows,#labels{pointer-events:none}#labels span{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 5px;background:#fff;color:#14231f;border:1px solid #536c63;border-radius:6px;box-shadow:0 1px 5px #0003;font-size:clamp(11px,2.9vw,15px);font-weight:650;line-height:1.12;overflow-wrap:normal;max-width:145px;min-height:28px}#notice{position:fixed;z-index:8;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:9px 13px;border-radius:9px;background:#171d1de6;color:white;text-align:center;font-size:13px}#labels[hidden],#notice[hidden],#toggle[hidden]{display:none!important}button{font:inherit;cursor:pointer}#retry{display:block;margin:8px auto 0;padding:8px 12px;border:0;border-radius:6px}#retry[hidden]{display:none}#toggle{position:fixed;z-index:9;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:42px;height:42px;border:1px solid #bbb;border-radius:50%;background:#fffffff0;color:#1c2e28;display:grid;place-items:center;box-shadow:0 2px 8px #0003}#toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<div id="stage" aria-label="Putar model dengan satu jari, cubit dengan dua jari untuk zoom"><svg id="arrows" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#17392e"/></marker></defs></svg><div id="labels"></div></div>
+<div id="notice" role="status"><span id="message">Membuka kamera…</span><button id="retry" hidden>Muat ulang</button></div>
+<button id="toggle" hidden aria-label="Sembunyikan label" title="Tampilkan/sembunyikan label" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H10l-5 4v-4H3zM7 9h10m-10 4h7"/></svg></button>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
 <script>
-  const model = document.getElementById('model');
-  const page = document.getElementById('page');
-  const notice = document.getElementById('notice');
-  let modelLoaded = false, inAR = false, failed = false, loadTimer, capabilityTimer;
-  function message(text) {
-    notice.textContent = text || '';
-    notice.hidden = !text;
-  }
-  function checkAR() {
-    if (!modelLoaded || inAR || failed) return;
-    message(model.canActivateAR ? '' : 'AR belum tersedia di perangkat ini. Mode 3D tetap bisa digunakan.');
-  }
-  model.addEventListener('load', () => {
-    modelLoaded = true; failed = false; clearTimeout(loadTimer);
-    message('');
-    clearInterval(capabilityTimer);
-    // Capability detection is asynchronous on some browsers.
-    let n = 0;
-    capabilityTimer = setInterval(() => { checkAR(); if (++n >= 12) clearInterval(capabilityTimer); }, 1000);
-  });
-  model.addEventListener('error', () => {
-    clearTimeout(loadTimer); failed = true;
-    message('Model gagal dimuat. Periksa internet dan file GLB, lalu muat ulang.');
-  });
-  model.addEventListener('ar-status', event => {
-    const state = event.detail.status;
-    inAR = state === 'session-started' || state === 'object-placed';
-    page.classList.toggle('ar-active', inAR);
-    if (state === 'failed') {
-      failed = true;
-      message('AR gagal dibuka. Coba browser bawaan dan periksa dukungan AR HP.');
-    } else if (inAR) {
-      failed = false; message('');
-    } else if (state === 'not-presenting') {
-      failed = false; checkAR();
-    }
-  });
-  window.addEventListener('pageshow', () => { if (modelLoaded && !inAR) checkAR(); });
-  loadTimer = setTimeout(() => {
-    if (!customElements.get('model-viewer')) message('Penampil belum termuat. Periksa internet, lalu muat ulang.');
-    else if (!modelLoaded && !failed) message('Model masih dimuat. Periksa koneksi internet.');
-  }, 15000);
-</script>
-</body>
-</html>
+'use strict';
+const $=id=>document.getElementById(id),stage=$('stage'),labels=$('labels'),arrows=$('arrows'),notice=$('notice'),toggle=$('toggle'),retry=$('retry');
+const preview=new URLSearchParams(location.search).has('preview');
+let scene,marker,sourceModel,video,T,renderer,world,camera,pivot,model,ready=false,seen=false,active=false,showLabels=true,playing=false,problem=false;
+let width=1,height=1,baseDistance=1,zoom=1,yaw=0,pitch=.55,prev=null,patch=null,loadTimer,camTimer;const fingers=new Map();
+const info=[['Epidermis',[-.088,.081,-.043],'left'],['Parenkim korteks',[-.087,.081,-.013],'left'],['Parenkim empulur',[-.026,.081,.005],'left'],['Berkas pengangkut',[-.052,.084,.034],'left'],['Floem',[.069*Math.cos(-Math.PI/6),.084,.069*Math.sin(-Math.PI/6)],'right'],['Kambium',[.064,.084,0],'right'],['Xilem',[.054*Math.cos(Math.PI/6),.084,.054*Math.sin(Math.PI/6)],'right']];
+function say(text,action=false){$('message').textContent=text;notice.hidden=!text;retry.hidden=!action;}
+function fail(text){problem=true;clearTimeout(loadTimer);clearTimeout(camTimer);say(text,true);}
+function state(){if(problem||active)return;if(!preview&&!playing){say('Membuka kamera…');return;}if(!ready){say('Memuat model…');return;}if(!seen){say('Arahkan kamera ke marker Hiro.');return;}start();}
+function attach(){const v=$('arjs-video');if(!v||v===video)return;video=v;v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');const onplay=()=>{if(v.readyState>=2&&!v.paused){playing=true;clearTimeout(camTimer);state();}};v.addEventListener('playing',onplay);v.addEventListener('loadeddata',onplay);v.play()?.catch(()=>{});onplay();}
+function makeOverlay(){T=AFRAME.THREE;world=new T.Scene();camera=new T.PerspectiveCamera(38,1,.001,100);camera.position.set(0,0,1);camera.lookAt(0,0,0);renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);if(T.SRGBColorSpace)renderer.outputColorSpace=T.SRGBColorSpace;stage.insertBefore(renderer.domElement,arrows);pivot=new T.Group();world.add(pivot);world.add(new T.HemisphereLight(0xffffff,0x687a71,2.0));const light=new T.DirectionalLight(0xffffff,2.1);light.position.set(-2,4,5);world.add(light);for(const item of info){const span=document.createElement('span');span.textContent=item[0];labels.append(span);const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.setAttribute('stroke','#17392e');line.setAttribute('stroke-width','1.65');line.setAttribute('marker-end','url(#tip)');arrows.append(line);item.push(span,line);}resize();}
+function resize(){width=stage.clientWidth||innerWidth;height=stage.clientHeight||innerHeight;if(!renderer)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();arrows.setAttribute('viewBox',`0 0 ${width} ${height}`);if(model)fit();}
+function fit(){const b=new T.Box3().setFromObject(model);const s=b.getSize(new T.Vector3());const radius=Math.hypot(s.x,s.y,s.z)/2;const half=Math.tan(T.MathUtils.degToRad(camera.fov/2));const usableW=width<600?.54:.63;const usableH=.67;baseDistance=radius/Math.min(half*usableH,half*camera.aspect*usableW);}
+function start(){if(active||!ready||!seen||(!preview&&!playing))return;try{makeOverlay();model=sourceModel.getObject3D('mesh').clone(true);const box=new T.Box3().setFromObject(model);const center=box.getCenter(new T.Vector3());model.position.sub(center);pivot.add(model);fit();active=true;toggle.hidden=false;say('');clearTimeout(loadTimer);requestAnimationFrame(draw);}catch(e){console.error(e);fail('Tampilan 3D gagal dibuat. Muat ulang halaman.');}}
+function draw(){if(!active)return;camera.position.z=baseDistance/zoom;pivot.rotation.set(pitch,yaw,0,'YXZ');pivot.updateMatrixWorld(true);camera.updateMatrixWorld(true);renderer.render(world,camera);if(showLabels)layout();requestAnimationFrame(draw);}
+function layout(){const topNormal=new T.Vector3(0,1,0).transformDirection(pivot.matrixWorld);const visible=topNormal.z>-.12;labels.style.display=visible?'':'none';arrows.style.display=visible?'':'none';if(!visible)return;const margin=6,colW=Math.min(145,Math.max(76,width*.25));const step=Math.min(50,Math.max(33,height*.071));for(const side of ['left','right']){const items=info.filter(i=>i[2]===side).map(i=>{const v=new T.Vector3(...i[1]);model.localToWorld(v);v.project(camera);return {i,x:(v.x+1)*width/2,y:(1-v.y)*height/2,ok:v.z>=-1&&v.z<=1};}).sort((a,b)=>a.y-b.y);items.forEach((o,k)=>{const [,,,,line]=o.i;const el=o.i[3];const x=side==='left'?margin:width-margin-colW;const y=Math.max(35,Math.min(height-35,height*.5+(k-(items.length-1)/2)*step));el.style.width=colW+'px';el.style.left=x+'px';el.style.top=y+'px';el.style.transform='translateY(-50%)';const ok=o.ok&&o.x>0&&o.x<width&&o.y>0&&o.y<height;line.style.visibility=ok?'visible':'hidden';line.setAttribute('x1',side==='left'?x+colW:x);line.setAttribute('y1',y);line.setAttribute('x2',o.x);line.setAttribute('y2',o.y);});}}
+function gesture(){const p=[...fingers.values()];if(p.length===1)return {n:1,x:p[0].x,y:p[0].y};if(p.length>=2)return {n:2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};return null;}
+stage.addEventListener('pointerdown',e=>{if(!active)return;e.preventDefault();stage.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});prev=gesture();});
+stage.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;e.preventDefault();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gesture();if(prev&&g.n===prev.n){if(g.n===1){yaw+=(g.x-prev.x)*.012;pitch+=(g.y-prev.y)*.012;}else if(prev.d>0){zoom=Math.max(.55,Math.min(3.0,zoom*g.d/prev.d));}}prev=g;});
+function end(e){fingers.delete(e.pointerId);prev=gesture();}for(const evt of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(evt,end);
+stage.addEventListener('wheel',e=>{if(!active)return;e.preventDefault();zoom=Math.max(.55,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
+toggle.onclick=()=>{showLabels=!showLabels;labels.hidden=!showLabels;arrows.style.display=showLabels?'':'none';if(showLabels)layout();toggle.setAttribute('aria-pressed',String(showLabels));toggle.setAttribute('aria-label',showLabels?'Sembunyikan label':'Tampilkan label');};
+window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);retry.onclick=()=>location.reload();window.addEventListener('pagehide',()=>video?.srcObject?.getTracks?.().forEach(t=>t.stop()));window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+function boot(){if(!window.AFRAME?.THREE){fail('Komponen 3D gagal dimuat. Periksa internet.');return;}if(!preview&&(!isSecureContext||!navigator.mediaDevices?.getUserMedia)){fail('Kamera memerlukan tautan HTTPS.');return;}if(!preview&&!AFRAME.systems.arjs){fail('Komponen AR gagal dimuat. Periksa internet.');return;}
+if(preview){document.body.classList.add('preview');seen=true;playing=true;}
+scene=document.createElement('a-scene');scene.id='tracker';scene.setAttribute('embedded','');scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('xr-mode-ui','enabled: false');scene.setAttribute('loading-screen','enabled: false');scene.setAttribute('renderer','alpha:true; antialias:false');if(!preview){const p=innerHeight>innerWidth;const w=p?480:640,h=p?640:480;scene.setAttribute('arjs',`sourceType: webcam; debugUIEnabled: false; detectionMode: mono; sourceWidth: ${w}; sourceHeight: ${h}; displayWidth: ${w}; displayHeight: ${h};`);}
+scene.innerHTML=(preview?'':'<a-marker id="hiro" preset="hiro" emitevents="true"></a-marker>')+'<a-entity id="sourceModel" visible="false" gltf-model="url(./batang-dikotil.glb)"></a-entity><a-entity camera></a-entity>';
+sourceModel=scene.querySelector('#sourceModel');sourceModel.addEventListener('model-loaded',()=>{ready=true;clearTimeout(loadTimer);state();});sourceModel.addEventListener('model-error',()=>fail('Model gagal dimuat. Periksa file GLB.'));if(!preview){marker=scene.querySelector('#hiro');marker.addEventListener('markerFound',()=>{seen=true;state();});window.addEventListener('arjs-video-loaded',attach);window.addEventListener('camera-error',()=>fail('Kamera gagal dibuka. Periksa izin kamera.'));const obs=new MutationObserver(attach);obs.observe(document.body,{childList:true});setInterval(()=>{attach();const source=scene?.systems?.arjs?._arSession?.arSource;if(source&&source!==patch){patch=source;const original=source.copyElementSizeTo;if(typeof original==='function')source.copyElementSizeTo=function(target){if(target===document.body||target===document.documentElement)return;return original.call(this,target);};}},300);camTimer=setTimeout(()=>{if(!playing&&!problem)fail('Kamera belum aktif. Periksa izin kamera lalu muat ulang.');},25000);}
+document.body.append(scene);loadTimer=setTimeout(()=>{if(!ready&&!problem)fail('Model belum termuat. Periksa koneksi internet.');},35000);state();}
+boot();
+</script></body></html>

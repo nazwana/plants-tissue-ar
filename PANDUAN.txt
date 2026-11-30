@@ -1,12 +1,10 @@
-PLANTS TISSUE MISSION — BATANG DIKOTIL / AR TANPA MARKER
+PLANTS TISSUE MISSION — AR SCAN SEKALI
 
-1. Ekstrak ZIP. Upload index.html dan batang-dikotil.glb ke bagian utama repository GitHub plants-tissue-ar (branch main). Timpa file yang sama jika sudah ada. Tidak perlu menghapus repository atau mengganti pengaturan Pages.
-2. Pastikan publikasi GitHub Pages berhasil pada menu Actions. Buka link HTTPS utama di HP: https://nazwana.github.io/plants-tissue-ar/?v=markerless1
-3. Matikan Desktop site. Android: gunakan Chrome; iPhone: gunakan Safari.
-4. Mode 3D: seret satu jari untuk memutar, cubit dua jari untuk zoom. Tekan AR sekali, arahkan kamera ke permukaan datar yang terang, ikuti petunjuk sistem dan letakkan objek jika diminta. AR tidak memakai Hiro atau marker lain.
-5. Di AR, gerakan untuk menggeser, memutar, dan memperbesar mengikuti mode AR yang dipakai perangkat. Untuk melihat sisi lain, bergerak mengelilingi objek. Model bertahan selama sesi dan tracking berjalan baik; dapat hilang jika tracking terganggu.
-6. Jika AR tidak tersedia: Android memerlukan perangkat ARCore yang kompatibel dan layanan Google Play Services for AR yang aktif untuk mode yang didukung. iPhone menggunakan Quick Look pada perangkat yang kompatibel. Internet diperlukan untuk library dan file web. Mode 3D tetap tersedia pada browser yang mendukung WebGL.
-7. Gunakan link yang sudah diuji untuk QR Code Canva dan elemen Link Liveworksheets.
+1. Salin ke folder Skripsi Meysha: index.html, batang-dikotil.glb, marker.html, PANDUAN.txt. Ganti file dengan nama sama. Jangan hapus .git.
+2. Untuk uji laptop tanpa kamera, Go Live lalu buka index.html?preview=1. Geser untuk putar, scroll untuk zoom.
+3. Di terminal VS Code: git add . ; git commit -m "WebAR scan sekali" ; git push origin main (jalankan masing-masing).
+4. Setelah GitHub Pages berhasil, buka di HP dengan Chrome: https://nazwana.github.io/plants-tissue-ar/?v=scansekali1
+5. Izinkan kamera. Buka marker.html di laptop. Arahkan kamera HP ke marker Hiro. Setelah model muncul, marker boleh disingkirkan. Geser satu jari untuk putar, cubit dua jari untuk zoom. Ikon label di pojok bawah untuk menampilkan/menyembunyikan nama jaringan. Label disembunyikan otomatis jika penampang atas menghadap menjauhi pengamat, agar tidak menunjuk tembus bagian belakang model.
+6. Untuk scan ulang, muat ulang halaman.
 
-Model GLB berasal dari paket rekonstruksi skematis sebelumnya, dipertahankan tanpa perubahan (termasuk panah dan label Indonesia). Model belum divalidasi ahli anatomi. HTML/CSS/JS menggunakan model-viewer 4.0.0, bukan AR.js atau Blender. Pengujian kamera pada HP perlu dilakukan pengguna.
-Dokumentasi: https://modelviewer.dev/examples/augmentedreality/
+Batasan: metode ini menggunakan AR.js untuk pemicu awal marker, kemudian overlay 3D berbasis kamera (screen-relative). Model tidak terkunci pada meja di dunia nyata setelah marker hilang. Bukan markerless spatial tracking atau SLAM. Tidak membutuhkan ARCore atau aplikasi tambahan, tetapi membutuhkan browser dengan kamera, WebGL, HTTPS dan koneksi internet untuk pustaka A-Frame dan AR.js. Gerakan tangan berarti sentuhan jari pada layar, bukan pelacakan tangan bebas. Label HTML/SVG hanya muncul dalam penampil ini, tidak tertanam dalam GLB. Model batang adalah skema edukatif, belum divalidasi ahli. Pengujian kamera HP dan deteksi marker diperlukan.
