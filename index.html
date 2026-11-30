@@ -2,51 +2,103 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Batang dikotil | AR</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>AR Batang Dikotil</title>
 <style>
-html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#111;overscroll-behavior:none}
-#notice{position:fixed;z-index:10000;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;box-sizing:border-box;background:rgba(15,15,15,.85);color:#fff;font:14px/1.4 system-ui,sans-serif;text-align:center;padding:12px 16px;border-radius:10px}
-#notice[hidden],#resume[hidden]{display:none!important}
-#resume{display:block;margin:8px auto 0;padding:8px 15px;border:1px solid #aaa;border-radius:8px;background:white;color:#111;font:inherit;cursor:pointer}
+:root{--vw:100vw;--vh:100vh;--feed-w:100vw;--feed-h:100vh;color-scheme:dark}
+html,body{margin:0!important;padding:0!important;width:var(--vw)!important;height:var(--vh)!important;overflow:hidden!important;background:#000!important;overscroll-behavior:none}
+body{position:fixed!important;inset:0!important;max-width:100vw!important;isolation:isolate;font:14px/1.5 system-ui,sans-serif}
+/* The video and the 3D canvas share the same rectangle, including the crop. */
+#arjs-video,#ar-scene{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:var(--feed-w)!important;height:var(--feed-h)!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;display:block!important}
+#arjs-video{z-index:0!important;object-fit:fill!important;pointer-events:none!important}
+#ar-scene{z-index:1!important;background:transparent!important}
+#ar-scene canvas.a-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;background:transparent!important}
+.a-enter-vr,.a-enter-ar,.a-enter-vr-button,.a-enter-ar-button,.a-loader-title,#arjsDebugUIContainer,#error-popup{display:none!important}
+#notice{position:fixed;z-index:20;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);padding:12px 15px;background:#111e;color:#fff;border-radius:12px;text-align:center;box-shadow:0 2px 12px #0006}
+#notice[hidden],button[hidden],#debug[hidden]{display:none!important}button{margin:8px auto 0;display:block;padding:9px 15px;border:1px solid #999;border-radius:8px;background:#fff;color:#111;font:inherit}
+#debug{position:fixed;top:8px;left:8px;right:8px;z-index:25;margin:0;padding:8px;color:#fff;background:#000b;white-space:pre-wrap;font:11px/1.4 monospace;pointer-events:none}
 </style>
-<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
 </head>
 <body>
-<div id="notice" role="status" aria-live="polite" hidden><span id="message"></span><button type="button" id="resume" hidden>Aktifkan kamera</button></div>
+<div id="notice" role="status" aria-live="polite"><span id="msg">Membuka kamera…</span><button id="retry" hidden>Aktifkan kamera</button></div>
+<pre id="debug" hidden></pre>
 <script>
-(() => {
- const notice=document.getElementById('notice'), message=document.getElementById('message'), resume=document.getElementById('resume');
- let video=null, fatal=false, found=false, timer;
- function show(text,action=false){message.textContent=text;resume.hidden=!action;notice.hidden=false;}
- function hide(){if(!fatal)notice.hidden=true;}
- function fail(text){fatal=true;show(text);}
- function running(){if(video&&!video.paused&&video.readyState>=2){clearTimeout(timer);hide();}}
- function attach(v){
-   if(!v||v===video)return; video=v;
-   v.muted=true;v.defaultMuted=true;v.autoplay=true;v.playsInline=true;
-   v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
-   v.addEventListener('playing',running);v.addEventListener('loadeddata',running);
-   const play=()=>{if(!v.srcObject&&!v.currentSrc)return;const p=v.play();if(p&&p.catch)p.catch(()=>{if(!fatal&&!found)show('Ketuk untuk mengaktifkan kamera.',true);});};
-   v.addEventListener('loadedmetadata',play,{once:true});play();running();
+'use strict';
+const $=id=>document.getElementById(id);
+const notice=$('notice'), msg=$('msg'), retry=$('retry'), diag=$('debug');
+const debug=new URLSearchParams(location.search).has('debug');diag.hidden=!debug;
+let video,scene,marker,model,playing=false,found=false,everFound=false,loaded=false,fatal=false,playBlocked=false,waitTimer,hintTimer,lastRect='',patchedSource=null;
+function show(text,action=false){msg.textContent=text;retry.hidden=!action;notice.hidden=false;}
+function hide(){notice.hidden=true;}
+function error(text){fatal=true;clearTimeout(waitTimer);clearTimeout(hintTimer);show(text,true);retry.textContent='Muat ulang';}
+function viewport(){return [Math.max(1,window.innerWidth),Math.max(1,window.innerHeight)];}
+function size(){
+ const [w,h]=viewport();
+ const vw=video?.videoWidth||(w<h?480:640), vh=video?.videoHeight||(w<h?640:480);
+ const scale=Math.max(w/vw,h/vh), fw=Math.ceil(vw*scale),fh=Math.ceil(vh*scale);
+ const key=[w,h,fw,fh].join(':');if(key===lastRect)return;lastRect=key;
+ const st=document.documentElement.style;st.setProperty('--vw',w+'px');st.setProperty('--vh',h+'px');st.setProperty('--feed-w',fw+'px');st.setProperty('--feed-h',fh+'px');
+ if(scene?.renderer){requestAnimationFrame(()=>{if(typeof scene.resize==='function')scene.resize();});}
+}
+function update(){
+ if(fatal)return;
+ if(playBlocked){show('Ketuk untuk mengaktifkan kamera.',true);return;}
+ if(!playing){show('Membuka kamera…');return;}
+ if(!loaded){show('Memuat objek 3D…');return;}
+ hide();clearTimeout(hintTimer);
+ // No permanent text on camera. A brief reminder appears only if no marker has ever been detected.
+ if(!everFound){hintTimer=setTimeout(()=>{if(!found&&!everFound&&!fatal&&playing){show('Arahkan kamera ke marker Hiro.');hintTimer=setTimeout(()=>{if(!fatal&&!playBlocked)hide();},3500);}},7000);}
+}
+function startVideo(){
+ if(!video)return;
+ video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;
+ video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
+ const promise=video.play();if(promise?.catch)promise.catch(()=>{if(!playing&&!fatal){playBlocked=true;retry.textContent='Aktifkan kamera';update();}});
+}
+function attachVideo(v){
+ if(!v||v===video||v.tagName!=='VIDEO')return;video=v;
+ const ready=()=>{if(video.readyState>=2&&!video.paused){playing=true;playBlocked=false;clearTimeout(waitTimer);size();update();}};
+ video.addEventListener('loadedmetadata',()=>{size();startVideo();});video.addEventListener('playing',ready);video.addEventListener('loadeddata',ready);video.addEventListener('resize',size);
+ startVideo();ready();size();
+}
+function loadScript(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(new Error(url));document.head.appendChild(s);});}
+function diagnostics(){
+ const source=scene?.systems?.arjs?._arSession?.arSource;
+ if(source&&source!==patchedSource){
+   patchedSource=source;
+   // AR.js 3.4.7 copies a hard-coded 4:3 portrait size onto body; never resize the page itself.
+   const original=source.copyElementSizeTo;
+   if(typeof original==='function')source.copyElementSizeTo=function(target){if(target===document.body||target===document.documentElement)return;return original.call(this,target);};
  }
- const observer=new MutationObserver(()=>attach(document.getElementById('arjs-video')||document.querySelector('body > video')));
- observer.observe(document.body,{childList:true,subtree:true});
- window.addEventListener('arjs-video-loaded',e=>attach(e.detail?.component||document.getElementById('arjs-video')));
- window.addEventListener('camera-error',()=>fail('Kamera gagal dibuka. Periksa izin kamera di browser, lalu muat ulang.'));
- resume.addEventListener('click',()=>{if(video){video.play().then(running).catch(()=>show('Kamera belum aktif. Periksa izin kamera, lalu muat ulang.',true));}else location.reload();});
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){fail('Buka tautan HTTPS melalui Chrome atau Safari untuk mengakses kamera.');return;}
- if(!window.AFRAME||(!AFRAME.components.arjs&&!AFRAME.systems.arjs)){fail('Library AR gagal dimuat. Periksa internet dan muat ulang.');return;}
- const scene=document.createElement('a-scene');
- scene.setAttribute('embedded','');scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('xr-mode-ui','enabled: false');
- scene.setAttribute('renderer','antialias: true; alpha: true; colorManagement: true');
- scene.setAttribute('arjs','sourceType: webcam; debugUIEnabled: false; trackingMethod: best; detectionMode: mono; sourceWidth: 640; sourceHeight: 480;');
- scene.innerHTML='<a-marker preset="hiro" smooth="true" smooth-count="5" id="hiro"><a-entity id="model" gltf-model="url(./batang-dikotil.glb)" position="0.12 0 0" scale="3.4 3.4 3.4"></a-entity></a-marker><a-entity light="type: ambient; intensity: 1.4"></a-entity><a-entity light="type: directional; intensity: 1.5" position="-1 4 2"></a-entity><a-entity camera></a-entity>';
- const marker=scene.querySelector('#hiro');marker.addEventListener('markerFound',()=>{found=true;clearTimeout(timer);hide();});marker.addEventListener('markerLost',()=>{found=false;});
- scene.querySelector('#model').addEventListener('model-error',()=>fail('Model gagal dimuat. Periksa file GLB dan koneksi internet.'));
+ attachVideo($('arjs-video'));size();
+ if(debug)diag.textContent='Versi mobile 3\nKamera: '+(playing?'aktif':'belum aktif')+'\nModel: '+(loaded?'siap':'belum siap')+'\nMarker: '+(found?'terdeteksi':'belum terdeteksi')+'\nResolusi kamera: '+(video?.videoWidth||0)+' × '+(video?.videoHeight||0)+'\nLayar: '+viewport().join(' × ');
+}
+window.addEventListener('arjs-video-loaded',()=>attachVideo($('arjs-video')));
+window.addEventListener('camera-error',()=>error('Kamera tidak dapat dibuka. Periksa izin kamera di Chrome atau Safari.'));
+window.addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);
+retry.onclick=()=>{if(fatal||!video){location.reload();return;}playBlocked=false;startVideo();};
+window.addEventListener('pagehide',()=>{video?.srcObject?.getTracks?.().forEach(t=>t.stop());});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+(async()=>{
+ size();
+ if(!isSecureContext||!navigator.mediaDevices?.getUserMedia){error('Buka melalui tautan HTTPS di Chrome atau Safari.');return;}
+ try{await loadScript('https://aframe.io/releases/1.6.0/aframe.min.js');await loadScript('https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js');}catch(e){error('Komponen AR gagal dimuat. Periksa internet.');return;}
+ if(!window.AFRAME?.systems?.arjs){error('Komponen pelacak AR gagal dimuat.');return;}
+ const portrait=innerHeight>innerWidth, sw=portrait?480:640, sh=portrait?640:480;
+ // Set numeric portrait/landscape settings before adding the scene to the DOM.
+ scene=document.createElement('a-scene');scene.id='ar-scene';scene.setAttribute('embedded','');scene.setAttribute('vr-mode-ui','enabled: false');scene.setAttribute('xr-mode-ui','enabled: false');scene.setAttribute('loading-screen','enabled: false');
+ scene.setAttribute('renderer','alpha: true; antialias: true; colorManagement: true');
+ scene.setAttribute('arjs',`sourceType: webcam; debugUIEnabled: false; trackingMethod: best; detectionMode: mono; sourceWidth: ${sw}; sourceHeight: ${sh}; displayWidth: ${sw}; displayHeight: ${sh};`);
+ scene.innerHTML='<a-marker id="hiro" preset="hiro" smooth="true" smooth-count="5"><a-entity id="stem" gltf-model="url(./batang-dikotil.glb)" position="0.12 0 0" scale="3.4 3.4 3.4"></a-entity></a-marker><a-entity light="type: ambient; intensity: 1.4"></a-entity><a-entity light="type: directional; intensity: 1.5" position="-1 4 2"></a-entity><a-entity camera></a-entity>';
+ marker=scene.querySelector('#hiro');model=scene.querySelector('#stem');
+ marker.addEventListener('markerFound',()=>{found=true;everFound=true;update();});marker.addEventListener('markerLost',()=>{found=false;update();});
+ model.addEventListener('model-loaded',()=>{loaded=true;update();});model.addEventListener('model-error',()=>error('Model 3D gagal dimuat. Pastikan batang-dikotil.glb berada di folder yang sama.'));
+ scene.addEventListener('renderstart',()=>{lastRect='';size();});
  document.body.appendChild(scene);
- timer=setTimeout(()=>{if(!found&&(!video||video.paused||video.readyState<2)&&!fatal)show('Kamera belum aktif. Ketuk untuk mencoba lagi.',true);},12000);
+ const observer=new MutationObserver(()=>attachVideo($('arjs-video')));observer.observe(document.body,{childList:true});
+ setInterval(diagnostics,300);
+ waitTimer=setTimeout(()=>{if(!playing&&!fatal){playBlocked=true;update();}},15000);
 })();
 </script>
 </body>

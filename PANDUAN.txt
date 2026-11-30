@@ -1,20 +1,12 @@
-PLANTS TISSUE MISSION — WEB AR BATANG DIKOTIL
+PLANTS TISSUE MISSION — WebAR revisi mobile
 
-Tanpa Blender dan Assemblr. Model GLB dibuat secara prosedural menggunakan kode Python/trimesh; halaman HTML5, CSS3 dan JavaScript menggunakan A-Frame/Three.js/WebGL + AR.js. Halaman viewer alternatif menggunakan model-viewer.
-
-1. Ekstrak ZIP. Upload index.html, viewer.html, marker.html, style.css, batang-dikotil.glb ke root repository publik GitHub, misalnya plants-tissue-ar. build_model.py adalah sumber geometri opsional (tidak dibutuhkan oleh website).
-2. Settings > Pages > Deploy from a branch > main > / (root) > Save. Buka URL HTTPS yang muncul setelah deploy. Aktifkan Enforce HTTPS jika belum aktif.
-3. URL index.html (atau root) adalah halaman kamera marker. Halaman marker.html menampilkan marker Hiro resmi; cetak, atau tampilkan di HP/laptop kedua. Marker tidak sama dengan QR Code.
-4. Buka URL kamera melalui Chrome Android atau Safari iPhone. Izinkan kamera. Arahkan kamera ke marker Hiro. Model dirancang muncul mengikuti marker.
-5. URL viewer.html menampilkan model yang bisa diputar; tombol AR tanpa marker akan muncul hanya jika perangkat mendukung. Perlu mengetuk tombol dan menempatkan model sesuai instruksi perangkat.
-6. Setelah URL HTTPS berfungsi, buat QR Code dari URL kamera di Canva (Apps > QR Code, jika tersedia). Di Liveworksheets, gunakan elemen Link pada tombol Eksplorasi AR dan masukkan URL yang sama. Tempel marker Hiro terpisah, sebaiknya dicetak. Uji kembali ke worksheet agar jawaban tidak hilang.
-7. Model berisi tujuh label bahasa Indonesia dan panah sebagai geometri/tekstur GLB. Label terpasang pada bidang penampang, tidak selalu menghadap kamera. Untuk membacanya, lihat dari atas/serong atas. Model bersifat skematis: jumlah berkas, bentuk dan ukuran sel tidak mengikuti spesimen asli secara presisi. Warna kode edukatif; perlu validasi ahli sebelum penelitian.
-8. Internet dibutuhkan untuk library CDN dan marker. HTTPS dan persetujuan kamera diperlukan. Uji kamera, deteksi marker, tampilan label, dan stabilitas pada HP siswa. Jika gagal, buka viewer.html untuk 3D biasa, yang bukan pengganti AR dalam pengukuran penelitian.
-
-Referensi teknis:
-https://ar-js-org.github.io/AR.js-Docs/marker-based/
-https://modelviewer.dev/examples/augmentedreality/
-https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
-Marker Hiro: https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png
-
-Belum dipublikasikan; belum diuji menggunakan kamera HP nyata. File GLB diperiksa secara struktural. Tidak ada QR final sampai URL hosting diketahui.
+Unggah tujuh file hasil ekstrak ke root repository GitHub Pages.
+index.html: kamera AR versi mobile 3, tanpa panel permanen.
+marker.html: buka penanda Hiro pada laptop atau cetak.
+viewer.html: penampil 3D dan opsi AR tanpa marker jika kompatibel.
+Gunakan Chrome/Safari pada HP, Desktop site nonaktif, HTTPS dan izin kamera.
+Arahkan kamera ke marker Hiro. QR Code hanya membuka URL.
+Jika ada kendala, tambahkan ?debug=1 ke URL index.html untuk status kamera, model dan marker.
+Model GLB adalah rekonstruksi skematis dan belum divalidasi ahli.
+Versi mobile belum diuji pada perangkat fisik.
+Library eksternal membutuhkan internet.
