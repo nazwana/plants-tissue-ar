@@ -1,12 +1,12 @@
-PLANTS TISSUE MISSION — WebAR revisi mobile
+PLANTS TISSUE MISSION — BATANG DIKOTIL / AR TANPA MARKER
 
-Unggah tujuh file hasil ekstrak ke root repository GitHub Pages.
-index.html: kamera AR versi mobile 3, tanpa panel permanen.
-marker.html: buka penanda Hiro pada laptop atau cetak.
-viewer.html: penampil 3D dan opsi AR tanpa marker jika kompatibel.
-Gunakan Chrome/Safari pada HP, Desktop site nonaktif, HTTPS dan izin kamera.
-Arahkan kamera ke marker Hiro. QR Code hanya membuka URL.
-Jika ada kendala, tambahkan ?debug=1 ke URL index.html untuk status kamera, model dan marker.
-Model GLB adalah rekonstruksi skematis dan belum divalidasi ahli.
-Versi mobile belum diuji pada perangkat fisik.
-Library eksternal membutuhkan internet.
+1. Ekstrak ZIP. Upload index.html dan batang-dikotil.glb ke bagian utama repository GitHub plants-tissue-ar (branch main). Timpa file yang sama jika sudah ada. Tidak perlu menghapus repository atau mengganti pengaturan Pages.
+2. Pastikan publikasi GitHub Pages berhasil pada menu Actions. Buka link HTTPS utama di HP: https://nazwana.github.io/plants-tissue-ar/?v=markerless1
+3. Matikan Desktop site. Android: gunakan Chrome; iPhone: gunakan Safari.
+4. Mode 3D: seret satu jari untuk memutar, cubit dua jari untuk zoom. Tekan AR sekali, arahkan kamera ke permukaan datar yang terang, ikuti petunjuk sistem dan letakkan objek jika diminta. AR tidak memakai Hiro atau marker lain.
+5. Di AR, gerakan untuk menggeser, memutar, dan memperbesar mengikuti mode AR yang dipakai perangkat. Untuk melihat sisi lain, bergerak mengelilingi objek. Model bertahan selama sesi dan tracking berjalan baik; dapat hilang jika tracking terganggu.
+6. Jika AR tidak tersedia: Android memerlukan perangkat ARCore yang kompatibel dan layanan Google Play Services for AR yang aktif untuk mode yang didukung. iPhone menggunakan Quick Look pada perangkat yang kompatibel. Internet diperlukan untuk library dan file web. Mode 3D tetap tersedia pada browser yang mendukung WebGL.
+7. Gunakan link yang sudah diuji untuk QR Code Canva dan elemen Link Liveworksheets.
+
+Model GLB berasal dari paket rekonstruksi skematis sebelumnya, dipertahankan tanpa perubahan (termasuk panah dan label Indonesia). Model belum divalidasi ahli anatomi. HTML/CSS/JS menggunakan model-viewer 4.0.0, bukan AR.js atau Blender. Pengujian kamera pada HP perlu dilakukan pengguna.
+Dokumentasi: https://modelviewer.dev/examples/augmentedreality/
