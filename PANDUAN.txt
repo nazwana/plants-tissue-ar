@@ -1,16 +1,3 @@
-PLANTS TISSUE MISSION — DUA BATANG / AR SCAN SEKALI
-
-Tautan setelah file dipublikasikan pada repository nazwana/plants-tissue-ar:
-Dikotil: https://nazwana.github.io/plants-tissue-ar/dikotil.html
-Monokotil: https://nazwana.github.io/plants-tissue-ar/monokotil.html
-Marker bersama: https://nazwana.github.io/plants-tissue-ar/marker.html
-Link utama index.html mengarahkan ke dikotil, sehingga tidak perlu mengubah QR lama.
-
-Uji model tanpa kamera: buka dikotil.html?preview=1 atau monokotil.html?preview=1 melalui Live Server.
-Pada HP: buka salah satu link, izinkan kamera, arahkan pada marker Hiro sampai model muncul. Setelah itu marker boleh disingkirkan. Geser satu jari untuk memutar, cubit dua jari untuk zoom. Ikon kecil di kanan bawah menampilkan/menyembunyikan label. Muat ulang untuk scan ulang atau buka link lain untuk berpindah model.
-
-PENTING: AR menggunakan marker sebagai pemicu awal, lalu overlay model 3D pada layar kamera, bukan pelacakan posisi meja (world tracking). Tidak perlu instal ARCore, tetapi perlu browser yang mendukung kamera, HTTPS, WebGL, dan internet untuk memuat A-Frame serta AR.js. Pengujian kamera pada HP tetap diperlukan. Label dan panah dibuat dalam HTML/SVG, tidak tertanam dalam GLB, agar menghadap layar dan mudah dibaca. Label penampang disembunyikan ketika bagian atas membelakangi pengamat.
-
-Anatomi: rekonstruksi skematis edukatif berdasarkan gambar pengguna (Campbell et al., 2008 sebagaimana tercantum pada gambar). Model menggambarkan batang primer dikotil dan monokotil yang umum, bukan salinan mikrograf atau ukuran asli. Jumlah berkas (12 dan 46) merupakan pilihan visualisasi, bukan jumlah universal. Pada monokotil umumnya berkas tertutup, tanpa kambium vaskuler, jaringan dasar tidak dipisahkan sebagai korteks dan empulur. Warna bersifat ilustratif. Perlu validasi ahli sebelum penelitian.
-
-File build_model.py dan anchors.json adalah sumber pembuatan geometri dan posisi label, tidak diperlukan untuk menjalankan website. Model dibentuk melalui kode, tanpa Blender. Jika mengubah geometri, sesuaikan posisi label dalam masing-masing HTML.
+PLANTS TISSUE MISSION — Revisi 4
+Halaman dikotil.html dan monokotil.html memakai AR.js untuk mendeteksi marker Hiro sekali. Kamera ditampilkan melalui canvas terpisah agar posisi video AR.js tidak menggeser tampilan HP. Setelah marker ditemukan, objek tetap di layar kamera; tidak terkunci pada posisi fisik. Geser untuk memutar, cubit untuk zoom. Ketuk label untuk keterangan; tombol kecil untuk sembunyikan label. Kedua permukaan potongan memiliki detail skematis. Mode preview: dikotil.html?preview=1 dan monokotil.html?preview=1. Kamera membutuhkan HTTPS dan izin kamera. Tidak perlu aplikasi tambahan; internet diperlukan untuk memuat library.
+Model skematis perlu validasi ahli. Kamera dan deteksi marker perangkat fisik belum diuji dalam lingkungan ini.
