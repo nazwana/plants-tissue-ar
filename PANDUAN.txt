@@ -1,10 +1,16 @@
-PLANTS TISSUE MISSION — AR SCAN SEKALI
+PLANTS TISSUE MISSION — DUA BATANG / AR SCAN SEKALI
 
-1. Salin ke folder Skripsi Meysha: index.html, batang-dikotil.glb, marker.html, PANDUAN.txt. Ganti file dengan nama sama. Jangan hapus .git.
-2. Untuk uji laptop tanpa kamera, Go Live lalu buka index.html?preview=1. Geser untuk putar, scroll untuk zoom.
-3. Di terminal VS Code: git add . ; git commit -m "WebAR scan sekali" ; git push origin main (jalankan masing-masing).
-4. Setelah GitHub Pages berhasil, buka di HP dengan Chrome: https://nazwana.github.io/plants-tissue-ar/?v=scansekali1
-5. Izinkan kamera. Buka marker.html di laptop. Arahkan kamera HP ke marker Hiro. Setelah model muncul, marker boleh disingkirkan. Geser satu jari untuk putar, cubit dua jari untuk zoom. Ikon label di pojok bawah untuk menampilkan/menyembunyikan nama jaringan. Label disembunyikan otomatis jika penampang atas menghadap menjauhi pengamat, agar tidak menunjuk tembus bagian belakang model.
-6. Untuk scan ulang, muat ulang halaman.
+Tautan setelah file dipublikasikan pada repository nazwana/plants-tissue-ar:
+Dikotil: https://nazwana.github.io/plants-tissue-ar/dikotil.html
+Monokotil: https://nazwana.github.io/plants-tissue-ar/monokotil.html
+Marker bersama: https://nazwana.github.io/plants-tissue-ar/marker.html
+Link utama index.html mengarahkan ke dikotil, sehingga tidak perlu mengubah QR lama.
 
-Batasan: metode ini menggunakan AR.js untuk pemicu awal marker, kemudian overlay 3D berbasis kamera (screen-relative). Model tidak terkunci pada meja di dunia nyata setelah marker hilang. Bukan markerless spatial tracking atau SLAM. Tidak membutuhkan ARCore atau aplikasi tambahan, tetapi membutuhkan browser dengan kamera, WebGL, HTTPS dan koneksi internet untuk pustaka A-Frame dan AR.js. Gerakan tangan berarti sentuhan jari pada layar, bukan pelacakan tangan bebas. Label HTML/SVG hanya muncul dalam penampil ini, tidak tertanam dalam GLB. Model batang adalah skema edukatif, belum divalidasi ahli. Pengujian kamera HP dan deteksi marker diperlukan.
+Uji model tanpa kamera: buka dikotil.html?preview=1 atau monokotil.html?preview=1 melalui Live Server.
+Pada HP: buka salah satu link, izinkan kamera, arahkan pada marker Hiro sampai model muncul. Setelah itu marker boleh disingkirkan. Geser satu jari untuk memutar, cubit dua jari untuk zoom. Ikon kecil di kanan bawah menampilkan/menyembunyikan label. Muat ulang untuk scan ulang atau buka link lain untuk berpindah model.
+
+PENTING: AR menggunakan marker sebagai pemicu awal, lalu overlay model 3D pada layar kamera, bukan pelacakan posisi meja (world tracking). Tidak perlu instal ARCore, tetapi perlu browser yang mendukung kamera, HTTPS, WebGL, dan internet untuk memuat A-Frame serta AR.js. Pengujian kamera pada HP tetap diperlukan. Label dan panah dibuat dalam HTML/SVG, tidak tertanam dalam GLB, agar menghadap layar dan mudah dibaca. Label penampang disembunyikan ketika bagian atas membelakangi pengamat.
+
+Anatomi: rekonstruksi skematis edukatif berdasarkan gambar pengguna (Campbell et al., 2008 sebagaimana tercantum pada gambar). Model menggambarkan batang primer dikotil dan monokotil yang umum, bukan salinan mikrograf atau ukuran asli. Jumlah berkas (12 dan 46) merupakan pilihan visualisasi, bukan jumlah universal. Pada monokotil umumnya berkas tertutup, tanpa kambium vaskuler, jaringan dasar tidak dipisahkan sebagai korteks dan empulur. Warna bersifat ilustratif. Perlu validasi ahli sebelum penelitian.
+
+File build_model.py dan anchors.json adalah sumber pembuatan geometri dan posisi label, tidak diperlukan untuk menjalankan website. Model dibentuk melalui kode, tanpa Blender. Jika mengubah geometri, sesuaikan posisi label dalam masing-masing HTML.
